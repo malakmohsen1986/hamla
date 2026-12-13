@@ -375,7 +375,8 @@ function itemRow(it){
   h+='<div class="row between" style="margin-top:6px"><span class="meta">'+esc(entShort(it.ent))+(it.owner?' · '+esc(it.owner):'')+'</span>';
   h+='<span class="row"><button class="btn ghost" data-act="cycleStatus" data-id="'+esc(it.id)+'">تغيير الحالة</button>';
   h+='<button class="btn ghost" data-act="editItem" data-id="'+esc(it.id)+'">تعديل</button>';
-  h+='<button class="btn ghost" data-act="copyItem" data-id="'+esc(it.id)+'">نسخ النص</button></span></div>';
+  h+='<button class="btn ghost" data-act="copyItem" data-id="'+esc(it.id)+'">نسخ النص</button>';
+  h+='<button class="btn ghost" style="color:var(--warn)" data-act="delItem" data-id="'+esc(it.id)+'">'+(UI.confirmDel===it.id?'أكيد؟':'حذف')+'</button></span></div>';
   h+='</div>';
   return h;
 }
@@ -490,7 +491,7 @@ function viewResults(){
       var list=items.filter(function(i){return i.ent===e.id;});
       if(!list.length)return;
       var l=list.filter(function(i){return i.status==='live';}).length;
-      var r=0,hasR=false;list.forEach(function(i){if(typeof i.reach==='number'){r+=i.reach;hasR=true;}});
+      var r=0,hasR=false;list.forEach(function(i){if(i.status==='live'&&typeof i.reach==='number'){r+=i.reach;hasR=true;}});
       h+='<div class="row between" style="padding:5px 0;border-bottom:1px solid var(--line)"><span>'+esc(e.short)+'</span><span class="meta">'+list.length+' عنصر · '+l+' اتنشر'+(hasR?' · وصول '+fmtNum(r):'')+'</span></div>';
     });
     h+='</div>';
@@ -511,10 +512,15 @@ function resultRow(i){
   h+='<div class="meta">'+esc(dayName(i.date)+' '+shortDate(i.date))+' · '+esc(entShort(i.ent))+(i.time?' · '+esc(i.time):'')+'</div></div>';
   h+='<span class="badge '+(i.status==='live'?'ok':'warn')+'">'+esc(ST[i.status])+'</span></div>';
   if(i.text){h+='<div class="x" style="font-size:12.5px;color:#5b564b;margin:5px 0 7px">'+esc(i.text.slice(0,140))+(i.text.length>140?'…':'')+'</div>';}
-  h+='<div class="two"><label class="f" style="margin:0"><span>الوصول</span><input id="r-reach-'+esc(i.id)+'" inputmode="numeric" value="'+(typeof i.reach==='number'?i.reach:'')+'"></label>';
-  h+='<label class="f" style="margin:0"><span>التفاعل</span><input id="r-eng-'+esc(i.id)+'" inputmode="numeric" value="'+(typeof i.eng==='number'?i.eng:'')+'"></label></div>';
-  h+='<div class="row" style="margin-top:8px"><button class="btn sm primary" data-act="saveResult" data-id="'+esc(i.id)+'">حفظ الأرقام</button>';
-  h+='<button class="btn sm" data-act="toggleLive" data-id="'+esc(i.id)+'">'+(i.status==='live'?'رجّعيها للخطة':'علّميها اتنشرت')+'</button></div>';
+  if(i.status==='live'){
+    h+='<div class="two"><label class="f" style="margin:0"><span>الوصول</span><input id="r-reach-'+esc(i.id)+'" inputmode="numeric" value="'+(typeof i.reach==='number'?i.reach:'')+'"></label>';
+    h+='<label class="f" style="margin:0"><span>التفاعل</span><input id="r-eng-'+esc(i.id)+'" inputmode="numeric" value="'+(typeof i.eng==='number'?i.eng:'')+'"></label></div>';
+    h+='<div class="row" style="margin-top:8px"><button class="btn sm primary" data-act="saveResult" data-id="'+esc(i.id)+'">حفظ الأرقام</button>';
+    h+='<button class="btn sm" data-act="toggleLive" data-id="'+esc(i.id)+'">رجّعيها للخطة</button></div>';
+  }else{
+    h+='<div class="note" style="margin:6px 0 8px">لسه ما نزلتش. علّميها «اتنشرت» الأول، وبعدها تدخلي الوصول والتفاعل.</div>';
+    h+='<div class="row"><button class="btn sm" data-act="toggleLive" data-id="'+esc(i.id)+'">علّميها اتنشرت</button></div>';
+  }
   h+='</div>';
   return h;
 }
@@ -534,7 +540,7 @@ function viewMore(){
   h+='<div class="card"><h3>النسخة الاحتياطية</h3>';
   h+='<div class="note" style="margin-bottom:9px">كل حاجة في التطبيق متخزنة على موبايلك لوحده. نزّلي نسخة احتياطية كل فترة، ولو غيّرتي الموبايل ارجعيها من هنا.</div>';
   h+='<div class="row"><button class="btn" data-act="backup">تنزيل نسخة احتياطية</button>';
-  h+='<label class="btn" style="display:inline-block;cursor:pointer">استرجاع من ملف<input id="restoreFile" type="file" accept="application/json,.json" style="display:none"></label></div>';
+  h+='<label class="btn" style="display:inline-block;cursor:pointer">استرجاع من ملف<input id="restoreFile" type="file" accept="application/json,.json" style="position:absolute;width:1px;height:1px;opacity:0;overflow:hidden;clip:rect(0 0 0 0)"></label></div>';
   h+='</div>';
 
   h+='<div class="card"><h3>تثبيت على الشاشة</h3><div class="note">من كروم على أندرويد: دوسي على الثلاث نقط فوق، واختاري «تثبيت التطبيق» أو «إضافة إلى الشاشة الرئيسية». على الآيفون من سفاري: زرار المشاركة، ثم «إضافة إلى الشاشة الرئيسية». التطبيق يفتح من غير إنترنت وبيحفظ شغلك على الجهاز.</div></div>';
@@ -640,6 +646,12 @@ document.addEventListener('click',function(ev){
   else if(act==='toggleLive'){
     var it2=DB.items.filter(function(x){return x.id===id;})[0];
     if(it2){it2.status=it2.status==='live'?'todo':'live';save();render();}
+  }
+  else if(act==='delItem'){
+    if(UI.confirmDel===id){
+      DB.items=DB.items.filter(function(x){return x.id!==id;});
+      UI.confirmDel=null;save();render();toast('اتحذف من الخطة');
+    }else{UI.confirmDel=id;render();}
   }
   else if(act==='copyItem'){
     var it3=DB.items.filter(function(x){return x.id===id;})[0];
