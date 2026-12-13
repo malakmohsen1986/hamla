@@ -7,11 +7,8 @@ self.addEventListener('install', function (ev) {
 });
 
 self.addEventListener('activate', function (ev) {
-  /* بيمسح كاشات «حملة» القديمة بس. كاشات التطبيقات التانية على نفس الدومين مبتلمسش */
   ev.waitUntil(caches.keys().then(function (keys) {
-    return Promise.all(keys.map(function (k) {
-      return (k.indexOf('hamla') === 0 && k !== CACHE) ? caches.delete(k) : null;
-    }));
+    return Promise.all(keys.map(function (k) { return (k !== CACHE && k.indexOf('hamla-') === 0) ? caches.delete(k) : null; }));
   }).then(function () { return self.clients.claim(); }));
 });
 
