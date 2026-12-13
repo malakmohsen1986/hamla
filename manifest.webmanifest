@@ -1,0 +1,27 @@
+{
+  "name": "حملة — ماركتنج شامل: الخطة والإعلان",
+  "short_name": "حملة",
+  "description": "بناء الحملة، خطة المحتوى الأسبوعية، نصوص الإعلان بمقاسات كل قناة، ومتابعة النتائج.",
+  "lang": "ar",
+  "dir": "rtl",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#f5f2ea",
+  "theme_color": "#16273f",
+  "icons": [
+    {
+      "src": "./icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    },
+    {
+      "src": "./icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "maskable"
+    }
+  ]
+}
