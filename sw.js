@@ -1,5 +1,5 @@
 /* حملة — عامل الخدمة: التطبيق يفتح ويشتغل من غير نت، وبيتحدّث أول ما النت يرجع */
-var CACHE = 'hamla-v3';
+var CACHE = 'hamla-v4';
 var ASSETS = ['./', './index.html', './manifest.webmanifest', './icon.svg'];
 
 self.addEventListener('install', function (ev) {
@@ -7,8 +7,11 @@ self.addEventListener('install', function (ev) {
 });
 
 self.addEventListener('activate', function (ev) {
+  /* بيمسح كاشات «حملة» القديمة بس. كاشات التطبيقات التانية على نفس الدومين مبتلمسش */
   ev.waitUntil(caches.keys().then(function (keys) {
-    return Promise.all(keys.map(function (k) { return k === CACHE ? null : caches.delete(k); }));
+    return Promise.all(keys.map(function (k) {
+      return (k.indexOf('hamla') === 0 && k !== CACHE) ? caches.delete(k) : null;
+    }));
   }).then(function () { return self.clients.claim(); }));
 });
 
