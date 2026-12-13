@@ -596,9 +596,9 @@ function adTextById(id){
 
 document.addEventListener('click',function(ev){
   var el=ev.target;
-  while(el&&el!==document&&!el.getAttribute){el=el.parentNode;}
-  if(!el||el===document)return;
-  var act=el.getAttribute?el.getAttribute('data-act'):null;
+  while(el&&el!==document&&!(el.getAttribute&&el.getAttribute('data-act'))){el=el.parentNode;}
+  if(!el||el===document||!el.getAttribute)return;
+  var act=el.getAttribute('data-act');
   if(!act)return;
   var id=el.getAttribute('data-id');
   if(act==='tab'){UI.tab=el.getAttribute('data-tab');UI.campForm=null;UI.itemForm=null;UI.confirmDel=null;try{history.replaceState(null,'','#'+UI.tab);}catch(e){}render();}
