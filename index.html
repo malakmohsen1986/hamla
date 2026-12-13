@@ -413,6 +413,7 @@ function viewAds(){
   var h='<div class="card"><h3>إعلان جديد</h3>';
   h+='<div class="two"><label class="f"><span>الجهة</span><select id="a-ent">'+entOpts(d.ent)+'</select></label>';
   h+='<label class="f"><span>القناة</span><select id="a-chan">'+opt(CHANNELS,d.channel)+'</select></label></div>';
+  h+='<label class="f"><span>تابعة لحملة</span><select id="a-camp">'+campOpts(d.camp,d.ent)+'</select></label>';
   h+='<label class="f"><span>الموضوع (جملة اسمية قصيرة)</span><input id="a-subject" value="'+esc(d.subject)+'" placeholder="مثال: فتح باب التسجيل في مسابقة إدارة المخلفات"></label>';
   h+='<label class="f"><span>الفائدة أو التفصيلة</span><input id="a-benefit" value="'+esc(d.benefit)+'" placeholder="مثال: مسابقة بين الجامعات بجوائز من صندوق رعاية المبتكرين"></label>';
   h+='<label class="f"><span>الفعل المطلوب</span><select id="a-action">'+opt(ACTIONS,d.action)+'</select></label>';
@@ -448,7 +449,7 @@ function viewAds(){
     h+='<h2>إعلانات محفوظة</h2>';
     saved.forEach(function(a){
       h+='<div class="card tight"><div class="row between"><div class="grow"><b>'+esc(a.subject)+'</b>';
-      h+='<div class="meta">'+esc(entShort(a.ent))+' · '+esc(a.channel)+' · النسخة '+(a.chosen==='B'?'ب':'أ')+'</div></div>';
+      h+='<div class="meta">'+esc(entShort(a.ent))+' · '+esc(a.channel)+(a.camp&&DB.campaigns.filter(function(c){return c.id===a.camp;}).length?' · '+esc(DB.campaigns.filter(function(c){return c.id===a.camp;})[0].name):'')+' · النسخة '+(a.chosen==='B'?'ب':'أ')+'</div></div>';
       h+='<button class="btn sm" data-act="copyAdSaved" data-id="'+esc(a.id)+'">انسخي</button></div>';
       h+='<div class="adtext" style="margin-top:8px">'+esc(a.chosen==='B'?a.b:a.a)+'</div>';
       h+='<div class="row"><button class="btn sm danger" data-act="delAd" data-id="'+esc(a.id)+'">'+(UI.confirmDel===a.id?'أكيد؟':'حذف')+'</button></div>';
@@ -582,10 +583,10 @@ function saveItem(){
   UI.itemForm=null;save();render();toast('اتحفظ في الخطة');
 }
 function genAd(){
-  var f={ent:v('a-ent'),channel:v('a-chan'),subject:v('a-subject'),benefit:v('a-benefit'),action:v('a-action'),link:v('a-link'),hashtag:v('a-hash')};
+  var f={ent:v('a-ent'),camp:v('a-camp'),channel:v('a-chan'),subject:v('a-subject'),benefit:v('a-benefit'),action:v('a-action'),link:v('a-link'),hashtag:v('a-hash')};
   if(!f.subject){toast('اكتبي الموضوع الأول');return;}
   var x=buildVariants(f);
-  DB.draft={ent:f.ent,camp:'',subject:f.subject,benefit:f.benefit,action:f.action,link:f.link,hashtag:f.hashtag,channel:f.channel};
+  DB.draft={ent:f.ent,camp:f.camp,subject:f.subject,benefit:f.benefit,action:f.action,link:f.link,hashtag:f.hashtag,channel:f.channel};
   UI.preview={f:f,A:x.A,B:x.B,chosen:'A'};
   save();render();
 }
@@ -659,7 +660,7 @@ document.addEventListener('click',function(ev){
   else if(act==='saveAd'){
     if(UI.preview){
       var p=UI.preview;
-      DB.ads.push({id:uid(),ent:p.f.ent,camp:'',subject:p.f.subject,channel:p.f.channel,a:p.A,b:p.B,chosen:p.chosen,created:todayISO()});
+      DB.ads.push({id:uid(),ent:p.f.ent,camp:p.f.camp||'',subject:p.f.subject,channel:p.f.channel,a:p.A,b:p.B,chosen:p.chosen,created:todayISO()});
       UI.preview=null;save();render();toast('الإعلان اتحفظ');
     }
   }
@@ -693,6 +694,10 @@ document.addEventListener('click',function(ev){
 
 document.addEventListener('change',function(ev){
   var el=ev.target;
+  if(el&&el.id==='a-ent'){
+    var sel2=$('a-camp');
+    if(sel2)sel2.innerHTML=campOpts('',el.value);
+  }
   if(el&&el.id==='i-ent'){
     var sel=$('i-camp');
     if(sel)sel.innerHTML=campOpts('',el.value);
