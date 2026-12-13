@@ -1,5 +1,5 @@
-/* حملة — عامل الخدمة: التطبيق يفتح ويشتغل من غير نت */
-var CACHE = 'hamla-v2';
+/* حملة — عامل الخدمة: التطبيق يفتح ويشتغل من غير نت، وبيتحدّث أول ما النت يرجع */
+var CACHE = 'hamla-v3';
 var ASSETS = ['./', './index.html', './manifest.webmanifest', './icon.svg'];
 
 self.addEventListener('install', function (ev) {
@@ -15,24 +15,39 @@ self.addEventListener('activate', function (ev) {
 self.addEventListener('fetch', function (ev) {
   var req = ev.request;
   if (req.method !== 'GET' || new URL(req.url).origin !== location.origin) return;
-  /* فتح التطبيق بيتخزن مرة واحدة، من غير ما يتكرر مع كل لينك */
-  var isNav = req.mode === 'navigate';
-  var key = isNav ? './index.html' : req;
-  ev.respondWith(caches.match(key).then(function (hit) {
+
+  /* فتح التطبيق: من النت الأول عشان أي تحديث يوصل، ولو مفيش نت يفتح من الكاش */
+  if (req.mode === 'navigate') {
+    ev.respondWith(
+      fetch(req).then(function (res) {
+        if (res && res.ok) {
+          var copy = res.clone();
+          caches.open(CACHE).then(function (c) { c.put('./index.html', copy); });
+        }
+        return res;
+      }).catch(function () {
+        return caches.match('./index.html').then(function (hit) {
+          return hit || caches.match('./');
+        });
+      })
+    );
+    return;
+  }
+
+  /* باقي الملفات: من الكاش بسرعة، وبيتحدّث في الخلفية */
+  ev.respondWith(caches.match(req).then(function (hit) {
     if (hit) {
-      if (!isNav) {
-        fetch(req).then(function (res) {
-          if (res && res.ok) caches.open(CACHE).then(function (c) { c.put(key, res.clone()); });
-        }).catch(function () {});
-      }
+      fetch(req).then(function (res) {
+        if (res && res.ok) caches.open(CACHE).then(function (c) { c.put(req, res.clone()); });
+      }).catch(function () {});
       return hit;
     }
     return fetch(req).then(function (res) {
       if (res && res.ok) {
         var copy = res.clone();
-        caches.open(CACHE).then(function (c) { c.put(key, copy); });
+        caches.open(CACHE).then(function (c) { c.put(req, copy); });
       }
       return res;
-    }).catch(function () { return caches.match('./index.html'); });
+    });
   }));
 });
